@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #7f8c8d;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input[type="text"]:focus, select:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        .file-upload {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .file-upload-input {
+            padding: 12px;
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            text-align: center;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .file-upload-input:hover {
+            background-color: #e8f4fc;
+        }
+        
+        .file-upload-input i {
+            margin-right: 8px;
+            color: #3498db;
+        }
+        
+        .file-name {
+            font-size: 14px;
+            margin-top: 5px;
+            color: #7f8c8d;
+            text-align: center;
+        }
+        
+        input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        button {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .question-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .loader-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #fdeded;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .success {
+            color: #27ae60;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e6f7ee;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .option {
+            flex: 1;
+            padding: 10px;
+            background-color: #e8f4fc;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .options {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-robot"></i> AI Question Generator</h1>
+        <p class="description">Enter a topic, upload a file, and let AI generate relevant questions for you!</p>
+        
+        <div class="input-group">
+            <label for="topic">Topic or Subject</label>
+            <input type="text" id="topic" placeholder="e.g., Machine Learning, World War II, Python Programming">
+        </div>
+        
+        <div class="input-group">
+            <label for="question-type">Question Type</label>
+            <select id="question-type">
+                <option value="multiple">Multiple Choice</option>
+                <option value="truefalse">True/False</option>
+                <option value="short">Short Answer</option>
+                <option value="essay">Essay Questions</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="difficulty">Difficulty Level</label>
+            <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>Upload File (Optional)</label>
+            <div class="file-upload">
+                <div class="file-upload-input">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Click to upload a file</span>
+                    <input type="file" id="file-upload" accept=".pdf,.txt,.docx">
+                </div>
+                <div class="file-name" id="file-name">No file selected</div>
+            </div>
+        </div>
+        
+        <button id="generate-btn">
+            <i class="fas fa-magic"></i> Generate Questions
+        </button>
+        
+        <div class="loader" id="loader">
+            <div class="loader-spinner"></div>
+            <p>Generating questions...</p>
+        </div>
+        
+        <div class="error" id="error">
+            <i class="fas fa-exclamation-circle"></i> Please enter a topic to generate questions.
+        </div>
+        
+        <div class="success" id="success">
+            <i class="fas fa-check-circle"></i> Questions generated successfully!
+        </div>
+        
+        <div class="results" id="results">
+            <h2><i class="fas fa-list-alt"></i> Generated Questions</h2>
+            <div id="questions-container"></div>
+        </div>
+        
+        <div class="footer">
+            <p>AI Question Generator v1.0 • Upload PDFs, text files, or Word documents</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generate-btn');
+            const topicInput = document.getElementById('topic');
+            const questionTypeSelect = document.getElementById('question-type');
+            const difficultySelect = document.getElementById('difficulty');
+            const fileUpload = document.getElementById('file-upload');
+            const fileName = document.getElementById('file-name');
+            const loader = document.getElementById('loader');
+            const error = document.getElementById('error');
+            const success = document.getElementById('success');
+            const results = document.getElementById('results');
+            const questionsContainer = document.getElementById('questions-container');
+            
+            // File upload handling
+            fileUpload.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    fileName.textContent = this.files[0].name;
+                } else {
+                    fileName.textContent = 'No file selected';
+                }
+            });
+            
+            generateBtn.addEventListener('click', generateQuestions);
+            
+            function generateQuestions() {
+                const topic = topicInput.value.trim();
+                const questionType = questionTypeSelect.value;
+                const difficulty = difficultySelect.value;
+                const uploadedFile = fileUpload.files[0];
+                
+                // Validate input
+                if (!topic) {
+                    error.style.display = 'block';
+                    success.style.display = 'none';
+                    results.style.display = 'none';
+                    return;
+                }
+                
+                error.style.display = 'none';
+                loader.style.display = 'block';
+                results.style.display = 'none';
+                success.style.display = 'none';
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    const questions = generateQuestionsLogic(topic, questionType, difficulty, uploadedFile);
+                    displayQuestions(questions);
+                    
+                    loader.style.display = 'none';
+                    results.style.display = 'block';
+                    success.style.display = 'block';
+                }, 2000);
+            }
+            
+            function generateQuestionsLogic(topic, questionType, difficulty, file) {
+                // This is a simplified question generation logic
+                // In a real application, you would use an AI API or more sophisticated algorithms
+                
+                const questions = [];
+                const numQuestions = difficulty === 'easy' ? 3 : difficulty === 'medium' ? 4 : 5;
+                
+                // Add file context if a file was uploaded
+                const fileContext = file ? ` based on the content of ${file.name}` : '';
+                
+                const questionTemplates = {
+                    multiple: [
+                        `What is the primary purpose of ${topic}${fileContext}?`,
+                        `Which of these is NOT a characteristic of ${topic}${fileContext}?`,
+                        `Who is most associated with the development of ${topic}${fileContext}?`,
+                        `What year was ${topic} first introduced${fileContext}?`,
+                        `Which technology is most closely related to ${topic}${fileContext}?`
+                    ],
+                    truefalse: [
+                        `${topic} was developed in the 21st century${fileContext}.`,
+                        `${topic} requires advanced mathematics${fileContext}.`,
+                        `${topic} is primarily used in healthcare${fileContext}.`,
+                        `${topic} has been widely adopted across industries${fileContext}.`,
+                        `${topic} is considered obsolete by modern standards${fileContext}.`
+                    ],
+                    short: [
+                        `Explain ${topic} in your own words${fileContext}.`,
+                        `What are the main components of ${topic}${fileContext}?`,
+                        `Describe a practical application of ${topic}${fileContext}.`,
+                        `What problems does ${topic} solve${fileContext}?`,
+                        `How has ${topic} evolved over time${fileContext}?`
+                    ],
+                    essay: [
+                        `Discuss the historical significance of ${topic} and its impact on modern society${fileContext}.`,
+                        `Analyze the advantages and disadvantages of ${topic} in contemporary applications${fileContext}.`,
+                        `Compare and contrast ${topic} with related technologies or concepts${fileContext}.`,
+                        `Evaluate the ethical considerations surrounding the use of ${topic}${fileContext}.`,
+                        `Predict the future developments of ${topic} and potential implications${fileContext}.`
+                    ]
+                };
+                
+                const selectedTemplates = questionTemplates[questionType] || questionTemplates.multiple;
+                
+                for (let i = 0; i < numQuestions && i < selectedTemplates.length; i++) {
+                    questions.push(selectedTemplates[i]);
+                }
+                
+                return questions;
+            }
+            
+            function displayQuestions(questions) {
+                questionsContainer.innerHTML = '';
+                
+                questions.forEach((question, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'question-card';
+                    questionElement.innerHTML = `<strong>Q${index + 1}:</strong> ${question}`;
+                    
+                    // For multiple choice questions, add options
+                    const questionType = document.getElementById('question-type').value;
+                    if (questionType === 'multiple') {
+                        questionElement.innerHTML += `
+                        <div class="options">
+                            <div class="option">A) Option 1</div>
+                            <div class="option">B) Option 2</div>
+                            <div class="option">C) Option 3</div>
+                            <div class="option">D) Option 4</div>
+                        </div>`;
+                    }
+                    
+                    questionsContainer.appendChild(questionElement);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
